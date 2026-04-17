@@ -31,7 +31,7 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
+    // await client.connect();
     // Send a ping to confirm a successful connection
 
     const db = client.db("my_projects");
@@ -47,6 +47,7 @@ async function run() {
         res.send(result);
     });
 
+
     app.post('/api/my-projects', async(req, res)=>{
         const newProject = req.body;
         const query = { title: newProject.title };
@@ -58,7 +59,22 @@ async function run() {
         res.send(result);  
     });
 
-    await client.db("admin").command({ ping: 1 });
+    app.delete('/api/my-projects/:id', async(req, res)=>{
+        const id = req.params.id;
+        const query = { _id: new ObjectId(id) };
+        const result = await projectCollection.deleteOne(query);
+        res.send(result);
+    });
+
+    app.patch('/api/my-projects/:id', async(req, res)=>{
+        const id = req.params.id;
+        const updatedProject = req.body;
+        const query = { _id: new ObjectId(id) };
+        const result = await projectCollection.updateOne(query, { $set: updatedProject });
+        res.send(result);
+    });
+
+    // await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
     // Ensures that the client will close when you finish/error
