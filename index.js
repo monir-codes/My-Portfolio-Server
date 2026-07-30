@@ -37,6 +37,7 @@ async function run() {
     const skillsCollection = db.collection("skills");
     const experienceCollection = db.collection("experience");
     const certificatesCollection = db.collection("certificates");
+    const blogsCollection = db.collection("blogs");
 
     app.get('/', async(req, res)=>{
         res.send("Hello from my portfolio projects server")
@@ -162,6 +163,30 @@ async function run() {
 
     app.patch('/api/certificates/:id', async(req, res)=>{
         const result = await certificatesCollection.updateOne(
+            { _id: new ObjectId(req.params.id) },
+            { $set: req.body }
+        );
+        res.send(result);
+    });
+
+    // ---------------- BLOGS ---------------- //
+    app.get('/api/blogs', async(req, res)=>{
+        const result = await blogsCollection.find().toArray();
+        res.send(result);
+    });
+
+    app.post('/api/blogs', async(req, res)=>{
+        const result = await blogsCollection.insertOne(req.body);
+        res.send(result);
+    });
+
+    app.delete('/api/blogs/:id', async(req, res)=>{
+        const result = await blogsCollection.deleteOne({ _id: new ObjectId(req.params.id) });
+        res.send(result);
+    });
+
+    app.patch('/api/blogs/:id', async(req, res)=>{
+        const result = await blogsCollection.updateOne(
             { _id: new ObjectId(req.params.id) },
             { $set: req.body }
         );
